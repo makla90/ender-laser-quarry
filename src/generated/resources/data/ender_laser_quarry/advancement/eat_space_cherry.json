@@ -1,0 +1,32 @@
+{
+  "parent": "ender_laser_quarry:spyglass_at_satellite",
+  "criteria": {
+    "eat_space_cherry": {
+      "conditions": {
+        "item": {
+          "items": "ender_laser_quarry:space_cherry"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.ender_laser_quarry.eat_space_cherry.description"
+    },
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "ender_laser_quarry:space_cherry"
+    },
+    "title": {
+      "translate": "advancements.ender_laser_quarry.eat_space_cherry.title"
+    }
+  },
+  "requirements": [
+    [
+      "eat_space_cherry"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

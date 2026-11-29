@@ -2,6 +2,7 @@ package com.enderlaserquarry.init;
 
 import com.enderlaserquarry.EnderLaserQuarry;
 import com.enderlaserquarry.content.QuarryTier;
+import com.enderlaserquarry.content.asteroid.SpaceCherryItem;
 import com.enderlaserquarry.content.linker.LaserLinkerItem;
 import com.enderlaserquarry.content.obelisk.LaserCrystalItem;
 import com.enderlaserquarry.content.obelisk.VoidLaserCrystalItem;
@@ -43,6 +44,9 @@ public final class ModItems {
 
     public static final DeferredItem<RocketItem> ROCKET = ITEMS.registerItem("rocket",
         RocketItem::new, new Item.Properties().stacksTo(1));
+
+    public static final DeferredItem<SpaceCherryItem> SPACE_CHERRY = ITEMS.registerItem("space_cherry",
+        SpaceCherryItem::new, SpaceCherryItem.properties());
 
     // Basic has no tier prefix in its id, existing worlds rely on it
     public static final DeferredItem<SatelliteItem> SATELLITE = ITEMS.registerItem("satellite",

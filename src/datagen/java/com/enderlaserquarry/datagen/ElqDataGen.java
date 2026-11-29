@@ -63,6 +63,7 @@ public final class ElqDataGen {
                 "minecraft:basalt_deltas",
                 "minecraft:the_end", "minecraft:end_highlands");
             tags.tag(ours("frequent_asteroid_biomes"), "minecraft:desert", "minecraft:badlands");
+            tags.tag(ours("space_cherry_biomes"), "minecraft:cherry_grove");
         }));
     }
 

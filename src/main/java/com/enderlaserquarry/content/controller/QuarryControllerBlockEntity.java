@@ -39,6 +39,7 @@ import com.enderlaserquarry.content.Tiered;
 import com.enderlaserquarry.content.asteroid.Asteroid;
 import com.enderlaserquarry.content.asteroid.AsteroidComposition;
 import com.enderlaserquarry.content.asteroid.AsteroidField;
+import com.enderlaserquarry.content.asteroid.SpaceCherries;
 import com.enderlaserquarry.content.asteroid.sampling.BiomeSampling;
 import com.enderlaserquarry.content.launchpad.LaunchPadBlockEntity;
 import com.enderlaserquarry.content.obelisk.CrystalGlow;
@@ -46,6 +47,7 @@ import com.enderlaserquarry.content.obelisk.CrystalObeliskBlockEntity;
 import com.enderlaserquarry.content.radar.GroundRadarBlockEntity;
 import com.enderlaserquarry.init.ModBlockEntities;
 import com.enderlaserquarry.init.ModDataComponents;
+import com.enderlaserquarry.init.ModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -150,6 +152,7 @@ public class QuarryControllerBlockEntity extends PoweredMachineBlockEntity imple
     private static final String ENERGY_PROGRESS = "EnergyProgress";
     private static final String BLOCKS_MINED = "BlocksMined";
     private static final String VOID_WEAR = "VoidWear";
+    private static final String PENDING_CHERRIES = "PendingCherries";
     private static final String HEAT = "Heat";
     private static final String DEPTH_MODE = "DepthMode";
     private static final String FLOOR_Y = "FloorY";
@@ -181,6 +184,8 @@ public class QuarryControllerBlockEntity extends PoweredMachineBlockEntity imple
     private int energyProgress;
     private int blocksMined;
     private int voidWearBlocks;
+    // Space Cherries waiting for room in the output
+    private int pendingCherries;
     // Laser energy not yet cooled away
     private int heat;
     private DepthMode depthMode = DepthMode.BEDROCK;
@@ -203,6 +208,8 @@ public class QuarryControllerBlockEntity extends PoweredMachineBlockEntity imple
     @Nullable
     private BlockState pendingVoidBlock;
     private int voidVeinLeft;
+    // blocks until the next Space Cherry, 0 = not rolled yet
+    private long cherryGap;
     private boolean scanStalled;
     private boolean analyzeStalled;
     private float analyzeSampleProgress;
@@ -1942,6 +1949,35 @@ public class QuarryControllerBlockEntity extends PoweredMachineBlockEntity imple
         }
     }
 
+    private void rollSpaceCherries(ServerLevel serverLevel, Asteroid asteroid, int mined) {
+        int oneIn = QuarryConfig.SPACE_CHERRY_ONE_IN.get();
+        if (oneIn > 0 && SpaceCherries.grows(serverLevel.getServer(), asteroid.biome())) {
+            if (cherryGap <= 0) {
+                cherryGap = SpaceCherries.nextGap(serverLevel.getRandom(), oneIn);
+            }
+            cherryGap -= mined;
+            while (cherryGap <= 0) {
+                pendingCherries++;
+                cherryGap += SpaceCherries.nextGap(serverLevel.getRandom(), oneIn);
+            }
+        }
+        if (pendingCherries > 0) {
+            List<ItemStack> cherries = new ArrayList<>();
+            int max = ModItems.SPACE_CHERRY.get().getDefaultMaxStackSize();
+            for (int left = pendingCherries; left > 0; left -= max) {
+                cherries.add(new ItemStack(ModItems.SPACE_CHERRY.get(), Math.min(left, max)));
+            }
+            if (storeDrops(cherries)) {
+                pendingCherries = 0;
+            }
+        }
+    }
+
+    // debug: cherries still waiting for output room
+    public int getPendingCherries() {
+        return pendingCherries;
+    }
+
     private int fireVoidLaser(ServerLevel serverLevel, CrystalObeliskBlockEntity obelisk, LaunchPadBlockEntity pad,
                               AsteroidField field, int speed) {
         int id = asteroidQueue.get(0);
@@ -1994,6 +2030,7 @@ public class QuarryControllerBlockEntity extends PoweredMachineBlockEntity imple
         }
 
         if (mined > 0) {
+            rollSpaceCherries(serverLevel, asteroid, mined);
             // asteroids wear capacitors per chunk of blocks
             voidWearBlocks += mined;
             while (voidWearBlocks >= QuarryConfig.VOID_BLOCKS_PER_CHUNK.get()) {
@@ -2241,6 +2278,7 @@ public class QuarryControllerBlockEntity extends PoweredMachineBlockEntity imple
         tag.putInt(ENERGY_PROGRESS, energyProgress);
         tag.putInt(BLOCKS_MINED, blocksMined);
         tag.putInt(VOID_WEAR, voidWearBlocks);
+        tag.putInt(PENDING_CHERRIES, pendingCherries);
         tag.putInt(HEAT, heat);
         tag.putInt(DEPTH_MODE, depthMode.ordinal());
         if (floorY != null) {
@@ -2275,6 +2313,7 @@ public class QuarryControllerBlockEntity extends PoweredMachineBlockEntity imple
         energyProgress = tag.getInt(ENERGY_PROGRESS);
         blocksMined = tag.getInt(BLOCKS_MINED);
         voidWearBlocks = tag.getInt(VOID_WEAR);
+        pendingCherries = tag.getInt(PENDING_CHERRIES);
         heat = tag.getInt(HEAT);
         depthMode = DepthMode.byOrdinal(tag.getInt(DEPTH_MODE));
         floorY = tag.contains(FLOOR_Y) ? tag.getInt(FLOOR_Y) : null;

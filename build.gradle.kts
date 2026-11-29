@@ -48,6 +48,12 @@ repositories {
     maven("https://modmaven.dev") {
         content { includeGroup("mezz.jei") }
     }
+    // Jade (optional integration)
+    maven("https://api.modrinth.com/maven") {
+        content {
+            includeGroup("maven.modrinth")
+        }
+    }
 }
 
 neoForge {
@@ -170,6 +176,13 @@ dependencies {
     gametest.compileOnlyConfigurationName(fileTree("src/gametest/libs") { include("*.jar") })
     // Endergy capacitors at runtime for testing (optional for players)
     runtimeOnly("com.enderio:endergy:${property("endergy_version")}")
+    // Jade: compile against it, optional for players (compat/jade only loads through its @WailaPlugin). At runtime
+    // only for runClient (or -PwithJade, e.g. runClientTest -PwithJade): on the GameTest server it made the far-spot
+    // flakes much more common
+    compileOnly("maven.modrinth:jade:${property("jade_version")}")
+    if (gradle.startParameter.taskNames.any { it.substringAfterLast(":") == "runClient" } || project.hasProperty("withJade")) {
+        runtimeOnly("maven.modrinth:jade:${property("jade_version")}")
+    }
 }
 
 val metadataProperties = listOf(

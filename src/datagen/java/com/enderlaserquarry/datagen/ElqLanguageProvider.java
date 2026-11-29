@@ -14,6 +14,8 @@ public class ElqLanguageProvider extends LanguageProvider {
     protected void addTranslations() {
         add("advancements.ender_laser_quarry.spyglass_at_satellite.title", "Is It a Satellite?");
         add("advancements.ender_laser_quarry.spyglass_at_satellite.description", "Look at a satellite in orbit through a Spyglass");
+        add("advancements.ender_laser_quarry.eat_space_cherry.title", "Cherry on Top");
+        add("advancements.ender_laser_quarry.eat_space_cherry.description", "Eat a Space Cherry");
 
         add("itemGroup.ender_laser_quarry", "Ender Laser Quarry");
 
@@ -76,6 +78,33 @@ public class ElqLanguageProvider extends LanguageProvider {
         add("item.ender_laser_quarry.reflector_mirror", "Reflector Mirror");
         add("item.ender_laser_quarry.chorus_gyroscope", "Chorus Gyroscope");
         add("item.ender_laser_quarry.void_reflector", "Void Reflector");
+        add("config.jade.plugin_ender_laser_quarry.status", "Ender Laser Quarry status");
+        add("jade.ender_laser_quarry.asteroids_mining", "Mining asteroids: %s queued | %s mined");
+        add("jade.ender_laser_quarry.asteroids_queued", "%s asteroids queued");
+        add("jade.ender_laser_quarry.beaming", "Beaming to the satellite");
+        add("jade.ender_laser_quarry.dishes", "Dishes: %s powered of %s (max %s)");
+        add("jade.ender_laser_quarry.speed", "%s blocks/t");
+        add("jade.ender_laser_quarry.no_crystal", "No crystal");
+        add("jade.ender_laser_quarry.crystal", "%s: %s%% left");
+        add("jade.ender_laser_quarry.crystal_plain", "%s");
+        add("jade.ender_laser_quarry.dish_beaming", "Beaming to the crystal");
+        add("jade.ender_laser_quarry.dish_powered", "Powered");
+        add("jade.ender_laser_quarry.dish_unpowered", "No power");
+        add("jade.ender_laser_quarry.dish_usage", "Using %s µI/t");
+        add("jade.ender_laser_quarry.stored", "Energy: %s / %s µI");
+        add("jade.ender_laser_quarry.dish_unlinked", "Not linked to an obelisk (Laser Linker)");
+        add("jade.ender_laser_quarry.in_orbit", "In orbit: %s");
+        add("jade.ender_laser_quarry.fuel", "Rocket Fuel: %s mB");
+        add("jade.ender_laser_quarry.energy", "Energy: %s%%");
+        add("jade.ender_laser_quarry.radar_space", "Scanning space");
+        add("jade.ender_laser_quarry.radar_ground", "Scanning the ground");
+        add("jade.ender_laser_quarry.radar_idle", "Idle");
+        add("jade.ender_laser_quarry.port_alone", "Not part of a multiblock");
+        add("jade.ender_laser_quarry.port_of", "Part of: %s");
+        add("jade.ender_laser_quarry.port_of_unformed", "Part of: %s (not formed)");
+
+        add("item.ender_laser_quarry.space_cherry", "Space Cherry");
+        add("tooltip.ender_laser_quarry.space_cherry", "Grown in zero gravity");
 
         add("block.ender_laser_quarry.launch_pad_plating", "Launch Pad Plating");
 

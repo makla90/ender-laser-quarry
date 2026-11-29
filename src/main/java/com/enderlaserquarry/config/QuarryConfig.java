@@ -54,6 +54,7 @@ public final class QuarryConfig {
     public static final ModConfigSpec.DoubleValue VOID_END_CHANCE;
     public static final ModConfigSpec.IntValue VOID_ANALYZE_TICKS;
     public static final ModConfigSpec.IntValue VOID_ANALYZE_ENERGY;
+    public static final ModConfigSpec.IntValue SPACE_CHERRY_ONE_IN;
     public static final ModConfigSpec.IntValue VOID_SATELLITE_LAUNCH_FUEL;
     public static final ModConfigSpec.IntValue VOID_SATELLITE_RETURN_FUEL;
     public static final ModConfigSpec.IntValue VOID_SATELLITE_DEW_TANK;
@@ -291,6 +292,8 @@ public final class QuarryConfig {
             .defineInRange("analyzeTicks", 100, 1, 72_000);
         VOID_ANALYZE_ENERGY = builder.comment("µI analyzing an asteroid takes from the ground radar, spread over analyzeTicks.")
             .defineInRange("analyzeEnergy", 50_000, 0, Integer.MAX_VALUE);
+        SPACE_CHERRY_ONE_IN = builder.comment("One Space Cherry per this many blocks mined from a cherry biome asteroid. 0 = off.")
+            .defineInRange("spaceCherryOneIn", 250_000, 0, Integer.MAX_VALUE);
         builder.pop();
 
         builder.comment("Measuring biomes for asteroids: one counted chunk per far-apart spot of the biome, in a hidden copy of its",
