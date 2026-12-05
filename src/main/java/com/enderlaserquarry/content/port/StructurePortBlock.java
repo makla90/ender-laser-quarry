@@ -9,11 +9,15 @@ import com.enderlaserquarry.content.obelisk.QuarryPlatingBlock;
 import com.enderlaserquarry.content.Tooltips;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import java.util.function.Consumer;
+import com.enderlaserquarry.content.TooltipBlockItem;
 import com.enderlaserquarry.init.ModBlockEntities;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
@@ -28,7 +32,7 @@ import java.util.List;
 /**
  * I/O port, goes in place of a plating block.
  */
-public class StructurePortBlock extends ConnectedFrameBlock implements EntityBlock {
+public class StructurePortBlock extends ConnectedFrameBlock implements EntityBlock, TooltipBlockItem.HasTooltip {
 
     // what the port passes: items, fluids, energy
     public enum Structure {
@@ -69,21 +73,21 @@ public class StructurePortBlock extends ConnectedFrameBlock implements EntityBlo
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level,
-                                     BlockPos pos, BlockPos neighborPos) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
+                                     BlockPos neighborPos, BlockState neighborState, RandomSource random) {
         if (level.getBlockEntity(pos) instanceof StructurePortBlockEntity port) {
             port.forgetCore();
         }
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        return super.updateShape(state, level, ticks, pos, direction, neighborPos, neighborState, random);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, Consumer<Component> tooltip, TooltipFlag flag) {
         String key = "port." + structure.name().toLowerCase();
-        tooltip.add(Tooltips.line(key));
+        tooltip.accept(Tooltips.line(key));
         if (Tooltips.details(flag, tooltip)) {
-            tooltip.add(Tooltips.line(key + ".place"));
-            tooltip.add(Tooltips.line("port.wrench"));
+            tooltip.accept(Tooltips.line(key + ".place"));
+            tooltip.accept(Tooltips.line("port.wrench"));
         }
     }
 

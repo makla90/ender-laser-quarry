@@ -10,9 +10,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
 
 /**
  * Satellite item. In orbit it maps the area and reflects the laser down. The Void Satellite counts as Ender for the
@@ -82,26 +82,26 @@ public class SatelliteItem extends Item implements Tiered {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
         if (voidSatellite) {
-            tooltip.add(Tooltips.line("void_satellite"));
-            tooltip.add(Component.translatable("tooltip.ender_laser_quarry.void_satellite.dew", DEW_FORMAT.format(getDew(stack)),
+            tooltip.accept(Tooltips.line("void_satellite"));
+            tooltip.accept(Component.translatable("tooltip.ender_laser_quarry.void_satellite.dew", DEW_FORMAT.format(getDew(stack)),
                 DEW_FORMAT.format(dewCapacity())).withStyle(ChatFormatting.DARK_AQUA));
         } else {
-            tooltip.add(Tooltips.line("satellite"));
+            tooltip.accept(Tooltips.line("satellite"));
         }
         if (!Tooltips.details(flag, tooltip)) {
             return;
         }
         if (voidSatellite) {
-            tooltip.add(Tooltips.line("void_satellite.scan"));
-            tooltip.add(Tooltips.line("void_satellite.no_ground"));
-            tooltip.add(Tooltips.line("void_satellite.needs"));
+            tooltip.accept(Tooltips.line("void_satellite.scan"));
+            tooltip.accept(Tooltips.line("void_satellite.no_ground"));
+            tooltip.accept(Tooltips.line("void_satellite.needs"));
         } else {
             int across = tier.chunkRadius() * 2 + 1;
-            tooltip.add(Tooltips.line("satellite.area", across, across));
-            tooltip.add(Tooltips.line("satellite.controller", tier.displayName()));
+            tooltip.accept(Tooltips.line("satellite.area", across, across));
+            tooltip.accept(Tooltips.line("satellite.controller", tier.displayName()));
         }
-        tooltip.add(Tooltips.line("satellite.launch"));
+        tooltip.accept(Tooltips.line("satellite.launch"));
     }
 }

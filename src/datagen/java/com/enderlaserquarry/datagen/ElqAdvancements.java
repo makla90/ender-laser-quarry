@@ -8,19 +8,18 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.ConsumeItemTrigger;
+import net.minecraft.advancements.criterion.ConsumeItemTrigger;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.advancements.AdvancementSubProvider;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.common.data.AdvancementProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public class ElqAdvancements implements AdvancementProvider.AdvancementGenerator {
+public class ElqAdvancements implements AdvancementSubProvider {
     @Override
-    public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> output, ExistingFileHelper files) {
+    public void generate(HolderLookup.Provider registries, Consumer<AdvancementHolder> output) {
         String key = "advancements.ender_laser_quarry.spyglass_at_satellite.";
         Advancement.Builder.advancement()
             .parent(AdvancementSubProvider.createPlaceholder("minecraft:adventure/spyglass_at_parrot"))
@@ -36,7 +35,8 @@ public class ElqAdvancements implements AdvancementProvider.AdvancementGenerator
             .parent(AdvancementSubProvider.createPlaceholder(EnderLaserQuarry.rl("spyglass_at_satellite").toString()))
             .display(ModItems.SPACE_CHERRY.get(), Component.translatable(cherry + "title"), Component.translatable(cherry + "description"),
                 null, AdvancementType.TASK, true, true, true)
-            .addCriterion("eat_space_cherry", ConsumeItemTrigger.TriggerInstance.usedItem(ModItems.SPACE_CHERRY.get()))
+            .addCriterion("eat_space_cherry", ConsumeItemTrigger.TriggerInstance.usedItem(
+                registries.lookupOrThrow(Registries.ITEM), ModItems.SPACE_CHERRY.get()))
             .save(output, EnderLaserQuarry.rl("eat_space_cherry").toString());
     }
 }

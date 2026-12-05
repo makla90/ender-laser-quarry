@@ -1,7 +1,7 @@
 plugins {
     `java-library`
     idea
-    id("net.neoforged.moddev") version "2.0.124"
+    id("net.neoforged.moddev") version "2.0.148"
 }
 
 
@@ -14,7 +14,7 @@ base {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 // GameTests, the client test, /elq demo and the dev tools (src/gametest): part of the mod in every dev run, never in the
@@ -26,8 +26,8 @@ dependencies {
     gametest.implementationConfigurationName(sourceSets.main.get().output)
 }
 
-// Data generators (src/datagen, like Ender IO): blockstates, models, loot tables, recipes, tags, advancements and lang
-// into src/generated/resources. Run gradlew runData after changing any of them.
+// Data generators (src/datagen, like Ender IO): blockstates, models, item definitions, loot tables, recipes, tags,
+// advancements and lang into src/generated/resources. Run gradlew runData after changing any of them.
 val datagen by sourceSets.creating
 configurations[datagen.implementationConfigurationName].extendsFrom(configurations.implementation.get())
 dependencies {
@@ -45,8 +45,12 @@ repositories {
         }
     }
     // JEI (handy in dev, Ender IO integrates with it)
-    maven("https://modmaven.dev") {
-        content { includeGroup("mezz.jei") }
+    maven("https://maven.blamejared.com") {
+        content {
+            includeGroup("mezz.jei")
+            // JEI 29's config library
+            includeGroup("net.mezzdev.config")
+        }
     }
     // Jade (optional integration)
     maven("https://api.modrinth.com/maven") {
@@ -58,11 +62,6 @@ repositories {
 
 neoForge {
     version = property("neo_version") as String
-
-    parchment {
-        minecraftVersion = property("parchment_minecraft_version") as String
-        mappingsVersion = property("parchment_mappings_version") as String
-    }
 
     mods {
         create(property("mod_id") as String) {
@@ -132,7 +131,7 @@ neoForge {
             systemProperty("ender_laser_quarry.asteroidSheet", "true")
         }
         create("data") {
-            data()
+            clientData()
             sourceSet = datagen
             gameDirectory = file("run-data")
             loadedMods = listOf(mods.getByName("ender_laser_quarry_data"))
@@ -147,6 +146,8 @@ neoForge {
         create("gameTestServer") {
             type = "gameTestServer"
             systemProperty("neoforge.enabledGameTestNamespaces", property("mod_id") as String)
+            // gradlew runGameTestServer -Delq.tests=TransferGameTests: only those test classes
+            systemProperty("elq.tests", System.getProperty("elq.tests") ?: "")
         }
         configureEach {
             systemProperty("forge.logging.markers", "REGISTRIES")
@@ -155,6 +156,10 @@ neoForge {
             if (name != "data") {
                 sourceSet = gametest
                 loadedMods = listOf(mods.getByName(property("mod_id") as String))
+            }
+            // gradlew runX -Delq.jfr=C:/path/rec.jfr [-Delq.jfc=C:/path/settings.jfc]: Java Flight Recorder profile of that run
+            System.getProperty("elq.jfr")?.let {
+                jvmArgument("-XX:StartFlightRecording=filename=$it,settings=${System.getProperty("elq.jfc") ?: "profile"}")
             }
         }
     }
@@ -169,9 +174,9 @@ dependencies {
     implementation("com.enderio:enderio:${property("enderio_version")}")
 
     // JEI at runtime for testing
-    runtimeOnly("mezz.jei:jei-1.21.1-neoforge:19.25.0.321")
+    runtimeOnly("mezz.jei:jei-26.1.2-neoforge:29.53.0.115")
     // JEI API for the dev tools only (gametest/RecipeShots), never in the mod
-    gametest.compileOnlyConfigurationName("mezz.jei:jei-1.21.1-neoforge:19.25.0.321")
+    gametest.compileOnlyConfigurationName("mezz.jei:jei-26.1.2-neoforge:29.53.0.115")
     // claim mod APIs for gametest/ClaimCheck only (the run loads them from run-claimcheck/mods)
     gametest.compileOnlyConfigurationName(fileTree("src/gametest/libs") { include("*.jar") })
     // Endergy capacitors at runtime for testing (optional for players)
@@ -232,4 +237,9 @@ val devJar by tasks.registering(Jar::class) {
         include("data/ender_laser_quarry/loot_table/**")
     }
     manifest.from(tasks.jar.get().manifest)
+}
+
+// show every compile error (the port has many), in English
+tasks.withType<JavaCompile>().configureEach {
+    options.compilerArgs.addAll(listOf("-Xmaxerrs", "10000"))
 }

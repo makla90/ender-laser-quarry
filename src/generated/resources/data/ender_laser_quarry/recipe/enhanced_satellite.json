@@ -2,21 +2,11 @@
   "type": "ender_laser_quarry:tier_upgrade",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "ender_laser_quarry:satellite"
-    },
-    "D": {
-      "item": "minecraft:daylight_detector"
-    },
-    "E": {
-      "tag": "c:ingots/energetic_alloy"
-    },
-    "P": {
-      "item": "enderio:pulsating_photovoltaic_module"
-    },
-    "Z": {
-      "item": "enderio:z_logic_controller"
-    }
+    "B": "ender_laser_quarry:satellite",
+    "D": "minecraft:daylight_detector",
+    "E": "#c:ingots/energetic_alloy",
+    "P": "enderio:pulsating_photovoltaic_module",
+    "Z": "enderio:z_logic_controller"
   },
   "pattern": [
     "EZE",
@@ -24,7 +14,6 @@
     "EDE"
   ],
   "result": {
-    "count": 1,
     "id": "ender_laser_quarry:enhanced_satellite"
   }
 }

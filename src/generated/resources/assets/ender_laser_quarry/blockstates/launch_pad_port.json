@@ -2,6 +2,7 @@
   "multipart": [
     {
       "apply": {
+        "type": "enderio:io_overlay",
         "model": "ender_laser_quarry:block/launch_pad_port_joined"
       }
     },

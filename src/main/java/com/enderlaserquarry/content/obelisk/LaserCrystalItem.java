@@ -6,14 +6,19 @@ import com.enderlaserquarry.content.Tooltips;
 import com.enderlaserquarry.content.controller.MiningRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import com.enderlaserquarry.EnderLaserQuarry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import com.enderlaserquarry.config.QuarryConfig;
 
 import java.text.DecimalFormat;
@@ -34,7 +39,9 @@ public class LaserCrystalItem extends Item implements Tiered {
     private final QuarryTier tier;
 
     public LaserCrystalItem(QuarryTier tier, Properties properties) {
-        super(properties);
+        // anvil repair material, one step up the Ender IO crystal ladder per tier
+        super(properties.enchantable(ENCHANTMENT_VALUE)
+            .repairable(TagKey.create(Registries.ITEM, EnderLaserQuarry.rl("crystal_repair/" + tier.id()))));
         this.tier = tier;
     }
 
@@ -67,30 +74,9 @@ public class LaserCrystalItem extends Item implements Tiered {
             && (stack.getMaxDamage() - stack.getDamageValue()) * 100L <= (long) stack.getMaxDamage() * QuarryConfig.CRYSTAL_WORN_PERCENT.get();
     }
 
-    // anvil repair material, one step up the Ender IO crystal ladder per tier
-    @Override
-    public boolean isValidRepairItem(ItemStack stack, ItemStack repairCandidate) {
-        String id = switch (tier) {
-            case BASIC -> "pulsating_crystal";
-            case ENHANCED -> "enticing_crystal";
-            case ENDER -> "prescient_crystal";
-        };
-        return repairCandidate.is(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("enderio", id)));
-    }
-
     @Override
     public boolean isFoil(ItemStack stack) {
         return true;
-    }
-
-    @Override
-    public boolean isEnchantable(ItemStack stack) {
-        return stack.getCount() == 1;
-    }
-
-    @Override
-    public int getEnchantmentValue(ItemStack stack) {
-        return ENCHANTMENT_VALUE;
     }
 
     // enchanting table (Mending is treasure, anvil only)
@@ -111,38 +97,38 @@ public class LaserCrystalItem extends Item implements Tiered {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Tooltips.line("laser_crystal"));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Tooltips.line("laser_crystal"));
         addState(stack, tooltip);
         if (Tooltips.details(flag, tooltip)) {
             if (tier == QuarryTier.BASIC) {
-                tooltip.add(Tooltips.line("pulsating_laser_crystal.tier"));
+                tooltip.accept(Tooltips.line("pulsating_laser_crystal.tier"));
             }
             addDetails(stack, tooltip);
         }
     }
 
     // always shown: enchant cost, worn or broken
-    protected static void addState(ItemStack stack, List<Component> tooltip) {
+    protected static void addState(ItemStack stack, Consumer<Component> tooltip) {
         if (!stack.getEnchantments().isEmpty()) {
-            tooltip.add(Component.translatable("tooltip.ender_laser_quarry.laser_crystal.enchant_cost",
+            tooltip.accept(Component.translatable("tooltip.ender_laser_quarry.laser_crystal.enchant_cost",
                 formatMultiplier(MiningRules.enchantCostScale(stack.getEnchantments()))).withStyle(ChatFormatting.GOLD));
         }
         if (isBroken(stack)) {
-            tooltip.add(Component.translatable("tooltip.ender_laser_quarry.laser_crystal.broken").withStyle(ChatFormatting.RED));
+            tooltip.accept(Component.translatable("tooltip.ender_laser_quarry.laser_crystal.broken").withStyle(ChatFormatting.RED));
         } else if (isWorn(stack)) {
-            tooltip.add(Component.translatable("tooltip.ender_laser_quarry.laser_crystal.worn").withStyle(ChatFormatting.YELLOW));
+            tooltip.accept(Component.translatable("tooltip.ender_laser_quarry.laser_crystal.worn").withStyle(ChatFormatting.YELLOW));
         }
     }
 
-    protected static void addDetails(ItemStack stack, List<Component> tooltip) {
+    protected static void addDetails(ItemStack stack, Consumer<Component> tooltip) {
         if (stack.getEnchantments().isEmpty()) {
-            tooltip.add(Tooltips.line("laser_crystal.enchantable"));
+            tooltip.accept(Tooltips.line("laser_crystal.enchantable"));
         }
         if (stack.getItem() instanceof LaserCrystalItem crystal) {
-            tooltip.add(Tooltips.line("laser_crystal.wear", crystal.blocksPerPoint()));
+            tooltip.accept(Tooltips.line("laser_crystal.wear", crystal.blocksPerPoint()));
         }
-        tooltip.add(Tooltips.line("laser_crystal.repair"));
+        tooltip.accept(Tooltips.line("laser_crystal.repair"));
     }
 
     public static String formatMultiplier(double multiplier) {

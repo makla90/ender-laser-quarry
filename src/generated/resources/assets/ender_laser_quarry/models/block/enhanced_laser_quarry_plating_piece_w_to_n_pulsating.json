@@ -55,7 +55,6 @@
       ]
     }
   ],
-  "render_type": "minecraft:cutout",
   "textures": {
     "overlay": "ender_laser_quarry:block/enhanced_laser_quarry_plating_edge_w_pulsating",
     "particle": "ender_laser_quarry:block/enhanced_laser_quarry_plating_side"

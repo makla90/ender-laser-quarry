@@ -1,5 +1,6 @@
-// 1.21.1	2026-11-15T09:22:59.0122652	Loot Tables
+// 26.1.2	2026-11-15T09:26:47.7872709	Loot Tables
 7e64ae1160f17963b1c204f8d9b32e450a0a93f5 data/ender_laser_quarry/loot_table/blocks/crystal_obelisk.json
+d41292a9ec41a11863e7cd9a811b9d221ac9ff05 data/ender_laser_quarry/loot_table/blocks/dev_power.json
 7d14a130c2a5e366b1a4cda299ce12ccde7b791f data/ender_laser_quarry/loot_table/blocks/dev_trash_can.json
 270c7c425388ee57e10673fa2e893ac25434507d data/ender_laser_quarry/loot_table/blocks/ender_laser_quarry_plating.json
 97e83b03c334c86bdecfc02f6a19ec6c0c7ab194 data/ender_laser_quarry/loot_table/blocks/ender_quarry_controller.json

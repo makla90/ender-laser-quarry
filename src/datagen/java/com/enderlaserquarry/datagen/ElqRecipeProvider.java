@@ -6,17 +6,18 @@ import com.enderlaserquarry.EnderLaserQuarry;
 import com.enderlaserquarry.content.TierUpgradeRecipe;
 import com.enderlaserquarry.init.ModItems;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.ShapedRecipe;
@@ -35,15 +36,31 @@ import java.util.concurrent.CompletableFuture;
  * energetic + soularium / double-layer, Ender vibrant + end steel / octadic. No recipe book unlocks.
  */
 public class ElqRecipeProvider extends RecipeProvider {
-    private RecipeOutput out;
+    private final RecipeOutput out;
 
-    public ElqRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries);
+    protected ElqRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+        super(registries, output);
+        this.out = output;
+    }
+
+    public static class Runner extends RecipeProvider.Runner {
+        public Runner(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+            super(output, registries);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider registries, RecipeOutput output) {
+            return new ElqRecipeProvider(registries, output);
+        }
+
+        @Override
+        public String getName() {
+            return "Ender Laser Quarry recipes";
+        }
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput output) {
-        out = output;
+    protected void buildRecipes() {
         Ingredient darkSteel = c("ingots/dark_steel"), endSteel = c("ingots/end_steel"), soularium = c("ingots/soularium");
         Ingredient energetic = c("ingots/energetic_alloy"), conductive = c("ingots/conductive_alloy"), redstoneAlloy = c("ingots/redstone_alloy");
         Ingredient bimetalGear = c("gears/dark_steel"), ironGear = c("gears/iron"), energizedGear = c("gears/energized"), vibrantGear = c("gears/vibrant");
@@ -126,43 +143,46 @@ public class ElqRecipeProvider extends RecipeProvider {
         shaped(ModItems.SIGNAL_TRANSCEIVER.get(), 1, keys('L', of(Items.LIGHTNING_ROD), 'C', conductive, 'B', basicCapacitor,
             'R', redstoneAlloy, 'P', c("ingots/pulsating_alloy")), " L ", "CBC", "RPR");
         shaped(ModItems.PARABOLIC_DISH.get(), 1, keys('C', conductive, 'G', ironGear), "C C", "CGC", " C ");
-        save(ModItems.LASER_LINKER.get(), new ShapedRecipe("", CraftingBookCategory.EQUIPMENT,
+        save(ModItems.LASER_LINKER.get(), new ShapedRecipe(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.EQUIPMENT, ""),
             ShapedRecipePattern.of(keys('N', c("nuggets/conductive_alloy"), 'R', c("dusts/redstone"), 'C', conductive, 'I', c("ingots/iron")),
-                " NR", "NCN", "IN "), new ItemStack(ModItems.LASER_LINKER.get())));
+                " NR", "NCN", "IN "), new ItemStackTemplate(ModItems.LASER_LINKER.get())));
         alloy(ModItems.FOCUSING_LENS.get(), List.of(new SizedIngredient(fusedQuartz, 4), new SizedIngredient(of(Items.AMETHYST_SHARD), 2),
             new SizedIngredient(c("gems/diamond"), 1)));
         shaped(ModItems.CHORUS_GYROSCOPE.get(), 1, keys('S', of(Items.SHULKER_SHELL), 'C', of(Items.POPPED_CHORUS_FRUIT), 'G', vibrantGear,
             'E', endSteel), " S ", "CGC", "EEE");
         // like Ender IO's prescient crystal, with an endermite soul
-        save(ModItems.VOID_REFLECTOR.get(), new SoulBindingRecipe(new ItemStack(ModItems.VOID_REFLECTOR.get()), of(ModItems.REFLECTOR_MIRROR.get()),
-            100_000, 8, Optional.of(ResourceLocation.withDefaultNamespace("endermite")), Optional.empty(), Optional.empty(), false));
+        save(ModItems.VOID_REFLECTOR.get(), new SoulBindingRecipe(new ItemStackTemplate(ModItems.VOID_REFLECTOR.get()), of(ModItems.REFLECTOR_MIRROR.get()),
+            100_000, 8, Optional.of(Identifier.withDefaultNamespace("endermite")), Optional.empty(), Optional.empty(), false));
         alloy(ModItems.REFLECTOR_MIRROR.get(), List.of(new SizedIngredient(fusedQuartz, 1), new SizedIngredient(c("ingots/gold"), 3),
             new SizedIngredient(darkSteel, 1)));
     }
 
     private void shaped(Item result, int count, Map<Character, Ingredient> key, String... pattern) {
-        save(result, new ShapedRecipe("", CraftingBookCategory.MISC, ShapedRecipePattern.of(key, pattern), new ItemStack(result, count)));
+        save(result, new ShapedRecipe(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+            ShapedRecipePattern.of(key, pattern), new ItemStackTemplate(result, count)));
     }
 
     // copies the components of the lower tier part (TierUpgradeRecipe)
     private void upgrade(Item result, Map<Character, Ingredient> key, String... pattern) {
-        save(result, new TierUpgradeRecipe("", CraftingBookCategory.MISC, ShapedRecipePattern.of(key, pattern), new ItemStack(result), true));
+        save(result, new TierUpgradeRecipe(new Recipe.CommonInfo(true), new CraftingRecipe.CraftingBookInfo(CraftingBookCategory.MISC, ""),
+            ShapedRecipePattern.of(key, pattern), new ItemStackTemplate(result)));
     }
 
     private void alloy(Item result, List<SizedIngredient> inputs) {
-        save(result, new AlloySmeltingRecipe(inputs, new ItemStack(result), 6400, 0.3f));
+        save(result, new AlloySmeltingRecipe(inputs, new ItemStackTemplate(result), 6400, 0.3f));
     }
 
     private void save(Item result, Recipe<?> recipe) {
-        out.accept(EnderLaserQuarry.rl(BuiltInRegistries.ITEM.getKey(result).getPath()), recipe, null);
+        Identifier id = EnderLaserQuarry.rl(result.builtInRegistryHolder().key().identifier().getPath());
+        out.accept(ResourceKey.create(Registries.RECIPE, id), recipe, null);
     }
 
-    private static Ingredient c(String tag) {
-        return Ingredient.of(TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", tag)));
+    private Ingredient c(String tag) {
+        return Ingredient.of(items.getOrThrow(TagKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("c", tag))));
     }
 
-    private static Ingredient eio(String item) {
-        return Ingredient.of(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("enderio", item)));
+    private Ingredient eio(String item) {
+        return Ingredient.of(items.getOrThrow(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("enderio", item))).value());
     }
 
     private static Ingredient of(ItemLike... items) {

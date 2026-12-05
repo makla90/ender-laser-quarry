@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "P": {
-      "item": "ender_laser_quarry:laser_quarry_plating"
-    },
-    "Q": {
-      "tag": "c:glass_blocks/enlighted_fused_quartz"
-    },
-    "S": {
-      "tag": "c:ingots/soularium"
-    }
+    "P": "ender_laser_quarry:laser_quarry_plating",
+    "Q": "#c:glass_blocks/enlighted_fused_quartz",
+    "S": "#c:ingots/soularium"
   },
   "pattern": [
     "PSP",

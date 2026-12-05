@@ -2,6 +2,7 @@
   "multipart": [
     {
       "apply": {
+        "type": "enderio:io_overlay",
         "model": "ender_laser_quarry:block/satellite_dish_port_joined"
       },
       "when": {
@@ -10,6 +11,7 @@
     },
     {
       "apply": {
+        "type": "enderio:io_overlay",
         "model": "ender_laser_quarry:block/enhanced_satellite_dish_port_joined"
       },
       "when": {
@@ -18,6 +20,7 @@
     },
     {
       "apply": {
+        "type": "enderio:io_overlay",
         "model": "ender_laser_quarry:block/ender_satellite_dish_port_joined"
       },
       "when": {

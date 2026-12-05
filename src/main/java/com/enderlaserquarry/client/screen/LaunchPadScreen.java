@@ -6,17 +6,17 @@ import com.enderio.enderio.client.foundation.widgets.FluidStackWidget;
 import com.enderlaserquarry.content.launchpad.FlightPhase;
 import com.enderlaserquarry.content.launchpad.LaunchPadBlockEntity;
 import com.enderlaserquarry.content.launchpad.LaunchPadMenu;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
-    private static final int TEXT_COLOR = 0x404040;
-    private static final int GOOD = 0x2F8F2F;
-    private static final int BAD = 0xA02020;
-    private static final int INFO = 0x1F5FBF;
-    private static final int FLIGHT = 0x7A2FBF;
+    private static final int TEXT_COLOR = 0xFF404040;
+    private static final int GOOD = 0xFF2F8F2F;
+    private static final int BAD = 0xFFA02020;
+    private static final int INFO = 0xFF1F5FBF;
+    private static final int FLIGHT = 0xFF7A2FBF;
 
     private static final int INFO_X = 78;
     private static final int INFO_Y = 16;
@@ -32,9 +32,7 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
     private static final int RESUPPLY_Y = 77;
 
     public LaunchPadScreen(LaunchPadMenu menu, Inventory playerInventory, Component title) {
-        super(menu, playerInventory, title);
-        imageWidth = LaunchPadMenu.GUI_WIDTH;
-        imageHeight = 186;
+        super(menu, playerInventory, title, LaunchPadMenu.GUI_WIDTH, 186);
         inventoryLabelX = LaunchPadMenu.PLAYER_INV_X;
         inventoryLabelY = LaunchPadMenu.PLAYER_INV_Y - 11;
     }
@@ -107,7 +105,7 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
     }
 
     @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         GuiPanels.panel(g, leftPos, topPos, imageWidth, imageHeight);
         GuiPanels.inset(g, leftPos + LaunchPadMenu.ENERGY_X - 1, topPos + LaunchPadMenu.BAR_Y - 1, 11, LaunchPadMenu.BAR_HEIGHT + 2);
         GuiPanels.inset(g, leftPos + LaunchPadMenu.FUEL_X - 1, topPos + LaunchPadMenu.BAR_Y - 1, 11, LaunchPadMenu.BAR_HEIGHT + 2);
@@ -121,8 +119,8 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
     }
 
     @Override
-    protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
-        super.renderLabels(g, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+        super.extractLabels(g, mouseX, mouseY);
 
         LaunchPadBlockEntity pad = menu.getBlockEntity();
         int x = INFO_X + 3;
@@ -187,8 +185,8 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
     }
 
     private static final java.util.function.Supplier<net.minecraft.world.item.ItemStack> DEW_BUCKET = com.google.common.base.Suppliers.memoize(
-        () -> new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("enderio", "dew_of_the_void_bucket"))));
+        () -> new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("enderio", "dew_of_the_void_bucket"))));
 
     private java.util.List<Component> resupplyLines() {
         var pad = menu.getBlockEntity();
@@ -240,25 +238,25 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
         return lines;
     }
 
-    private void line(GuiGraphics g, Component text, int x, int y, int color) {
-        g.drawString(font, text, x, y, color, false);
+    private void line(GuiGraphicsExtractor g, Component text, int x, int y, int color) {
+        g.text(font, text, x, y, color, false);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.render(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
 
         if (resupplyButton.visible) {
-            g.renderItem(DEW_BUCKET.get(), resupplyButton.getX() + 1, resupplyButton.getY() + 1);
+            g.item(DEW_BUCKET.get(), resupplyButton.getX() + 1, resupplyButton.getY() + 1);
             if (resupplyButton.isMouseOver(mouseX, mouseY)) {
-                g.renderComponentTooltip(font, resupplyLines(), mouseX, mouseY);
+                g.setComponentTooltipForNextFrame(font, resupplyLines(), mouseX, mouseY);
                 return;
             }
         }
 
         // the radar line: where its power comes from and what it uses
         if (isHovering(INFO_X, INFO_Y + 12, INFO_W, 10, mouseX, mouseY)) {
-            g.renderComponentTooltip(font, powerLines(), mouseX, mouseY);
+            g.setComponentTooltipForNextFrame(font, powerLines(), mouseX, mouseY);
             return;
         }
 
@@ -271,7 +269,7 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
                 key = "satellite_slot";
             }
             if (key != null) {
-                g.renderTooltip(font, Component.translatable("gui.ender_laser_quarry.launch_pad." + key), mouseX, mouseY);
+                g.setTooltipForNextFrame(font, Component.translatable("gui.ender_laser_quarry.launch_pad." + key), mouseX, mouseY);
             }
         }
 
@@ -288,7 +286,7 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
             }
             lines.add(Component.translatable(pad.getTransferRange() > 0 ? "gui.ender_laser_quarry.launch_pad.orbit_hint"
                 : "gui.ender_laser_quarry.orbit.basic").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
-            g.renderComponentTooltip(font, lines, mouseX, mouseY);
+            g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
             return;
         }
 
@@ -301,7 +299,7 @@ public class LaunchPadScreen extends MachineScreen<LaunchPadMenu> {
                 lines.add(Component.translatable("message.ender_laser_quarry.launch.no_fuel", FORMAT.format(fuel()), FORMAT.format(cost))
                     .withStyle(net.minecraft.ChatFormatting.RED));
             }
-            g.renderComponentTooltip(font, lines, mouseX, mouseY);
+            g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
         }
     }
 }

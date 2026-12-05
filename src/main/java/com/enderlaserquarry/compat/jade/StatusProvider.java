@@ -1,6 +1,6 @@
 package com.enderlaserquarry.compat.jade;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
@@ -13,7 +13,7 @@ import snownee.jade.api.config.IPluginConfig;
 public enum StatusProvider implements IBlockComponentProvider {
     INSTANCE;
 
-    public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath("ender_laser_quarry", "status");
+    public static final Identifier UID = Identifier.fromNamespaceAndPath("ender_laser_quarry", "status");
 
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
@@ -29,7 +29,7 @@ public enum StatusProvider implements IBlockComponentProvider {
     }
 
     @Override
-    public ResourceLocation getUid() {
+    public Identifier getUid() {
         return UID;
     }
 }

@@ -7,16 +7,16 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.neoforged.neoforge.client.model.standalone.StandaloneModelKey;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
@@ -27,20 +27,24 @@ import java.util.List;
  * Floor overlay plus the antenna on top. The antenna is drawn here and not in the block model, which would light it
  * with the solid block's own (zero) light.
  */
-public class QuarryControllerRenderer implements BlockEntityRenderer<QuarryControllerBlockEntity> {
-    private static final ModelResourceLocation BASIC = model("quarry_controller_mast");
-    private static final ModelResourceLocation ENHANCED = model("enhanced_quarry_controller_mast");
-    private static final ModelResourceLocation ENDER = model("ender_quarry_controller_mast");
-    private static final ModelResourceLocation TIP = model("quarry_controller_mast_tip");
+public class QuarryControllerRenderer extends LiveRenderer<QuarryControllerBlockEntity> {
+    private static final StandaloneModelKey<BlockStateModelPart> BASIC = model("quarry_controller_mast");
+    private static final StandaloneModelKey<BlockStateModelPart> ENHANCED = model("enhanced_quarry_controller_mast");
+    private static final StandaloneModelKey<BlockStateModelPart> ENDER = model("ender_quarry_controller_mast");
+    private static final StandaloneModelKey<BlockStateModelPart> TIP = model("quarry_controller_mast_tip");
     // the Launch Pad Controller carries the same mast, in the pad's colours
-    public static final ModelResourceLocation PAD_MAST = model("launch_pad_controller_mast");
-    public static final List<ModelResourceLocation> MODELS = List.of(BASIC, ENHANCED, ENDER, TIP, PAD_MAST);
+    public static final StandaloneModelKey<BlockStateModelPart> PAD_MAST = model("launch_pad_controller_mast");
+    public static final List<StandaloneModelKey<BlockStateModelPart>> MODELS = List.of(BASIC, ENHANCED, ENDER, TIP, PAD_MAST);
 
     public QuarryControllerRenderer(BlockEntityRendererProvider.Context context) {
     }
 
-    private static ModelResourceLocation model(String name) {
-        return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(EnderLaserQuarry.MOD_ID, "block/" + name));
+    public static Identifier modelId(StandaloneModelKey<BlockStateModelPart> key) {
+        return Identifier.fromNamespaceAndPath(EnderLaserQuarry.MOD_ID, "block/" + key.getName());
+    }
+
+    private static StandaloneModelKey<BlockStateModelPart> model(String name) {
+        return new StandaloneModelKey<>(() -> name);
     }
 
     @Override
@@ -55,16 +59,16 @@ public class QuarryControllerRenderer implements BlockEntityRenderer<QuarryContr
         Direction facing = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
             ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
         QuarryTier tier = controller.getTier();
-        ModelResourceLocation mast = tier == QuarryTier.ENDER ? ENDER : tier == QuarryTier.ENHANCED ? ENHANCED : BASIC;
-        int light = LevelRenderer.getLightColor(controller.getLevel(), controller.getBlockPos().above());
+        StandaloneModelKey<BlockStateModelPart> mast = tier == QuarryTier.ENDER ? ENDER : tier == QuarryTier.ENHANCED ? ENHANCED : BASIC;
+        int light = LevelRenderer.getLightCoords(controller.getLevel(), controller.getBlockPos().above());
         // the LED is lit while a launch pad is linked
-        int tipLight = controller.getPad() != null ? LightTexture.FULL_BRIGHT : light;
+        int tipLight = controller.getPad() != null ? LightCoordsUtil.FULL_BRIGHT : light;
 
         renderMast(mast, state, facing, poseStack, buffers, light, tipLight);
     }
 
     // mast + LED tip on top of a block, turned like its blockstate
-    public static void renderMast(ModelResourceLocation mast, BlockState state, Direction facing, PoseStack poseStack,
+    public static void renderMast(StandaloneModelKey<BlockStateModelPart> mast, BlockState state, Direction facing, PoseStack poseStack,
                                   MultiBufferSource buffers, int light, int tipLight) {
         poseStack.pushPose();
         poseStack.translate(0.5, 0, 0.5);
@@ -75,11 +79,10 @@ public class QuarryControllerRenderer implements BlockEntityRenderer<QuarryContr
         poseStack.popPose();
     }
 
-    private static void renderModel(ModelResourceLocation id, BlockState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
+    private static void renderModel(StandaloneModelKey<BlockStateModelPart> id, BlockState state, PoseStack poseStack, MultiBufferSource buffers, int light) {
         Minecraft mc = Minecraft.getInstance();
-        BakedModel model = mc.getModelManager().getModel(id);
-        mc.getBlockRenderer().getModelRenderer().renderModel(poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), state, model,
-            1, 1, 1, light, OverlayTexture.NO_OVERLAY);
+        ModelQuads.render(mc.getModelManager().getStandaloneModel(id), poseStack.last(), buffers.getBuffer(Sheets.cutoutBlockSheet()), light,
+            OverlayTexture.NO_OVERLAY);
     }
 
     @Override

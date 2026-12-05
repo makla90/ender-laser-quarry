@@ -6,19 +6,22 @@ import com.enderlaserquarry.content.Tiered;
 import com.enderlaserquarry.init.ModBlockEntities;
 import com.enderlaserquarry.content.Tooltips;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import java.util.function.Consumer;
+import com.enderlaserquarry.content.TooltipBlockItem;
 
 import java.util.List;
 
 /**
  * Quarry controller block, one per tier. They share the block entity type.
  */
-public class QuarryControllerBlock extends MachineBlock<QuarryControllerBlockEntity> implements Tiered {
+public class QuarryControllerBlock extends MachineBlock<QuarryControllerBlockEntity> implements Tiered, TooltipBlockItem.HasTooltip {
     private final QuarryTier tier;
 
     public QuarryControllerBlock(QuarryTier tier, Properties properties) {
@@ -38,22 +41,21 @@ public class QuarryControllerBlock extends MachineBlock<QuarryControllerBlockEnt
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
         return level.getBlockEntity(pos) instanceof QuarryControllerBlockEntity controller ? controller.getComparatorSignal() : 0;
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        super.appendHoverText(stack, context, tooltip, flag);
-        tooltip.add(Tooltips.line("controller"));
+    public void appendTooltip(ItemStack stack, Item.TooltipContext context, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Tooltips.line("controller"));
         if (!Tooltips.details(flag, tooltip)) {
             return;
         }
         int across = tier.chunkRadius() * 2 + 1;
-        tooltip.add(Tooltips.line("controller.stats", tier.maxChunks(), tier.maxDishes()));
-        tooltip.add(Tooltips.line("controller.area", across, across));
-        tooltip.add(Tooltips.line("controller.link_range", tier.linkRange()));
-        tooltip.add(Tooltips.line("controller.plating", tier.displayName()));
-        tooltip.add(Tooltips.line("controller.satellite", tier.displayName()));
+        tooltip.accept(Tooltips.line("controller.stats", tier.maxChunks(), tier.maxDishes()));
+        tooltip.accept(Tooltips.line("controller.area", across, across));
+        tooltip.accept(Tooltips.line("controller.link_range", tier.linkRange()));
+        tooltip.accept(Tooltips.line("controller.plating", tier.displayName()));
+        tooltip.accept(Tooltips.line("controller.satellite", tier.displayName()));
     }
 }

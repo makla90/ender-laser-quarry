@@ -48,10 +48,10 @@ public class LaunchPadMenu extends MachineMenu<LaunchPadBlockEntity> {
 
     public LaunchPadMenu(int containerId, Inventory playerInventory, LaunchPadBlockEntity be) {
         super(ModMenus.LAUNCH_PAD.get(), containerId, playerInventory, be);
-        fuelTank = addSyncSlot(FluidStorageSyncSlot.readOnly(() -> FluidStorageInfo.of(be.getFuelTank())));
+        fuelTank = addSyncSlot(FluidStorageSyncSlot.readOnly(() -> be.getFuelTank().info()));
         radarEnergy = addSyncSlot(IntSyncSlot.readOnly(() -> be.getRadar() != null ? be.getEnergyPercent() : -1));
         launchCost = addSyncSlot(IntSyncSlot.readOnly(be::getLaunchCost));
-        dewTank = addSyncSlot(FluidStorageSyncSlot.readOnly(() -> FluidStorageInfo.of(be.getDewTank())));
+        dewTank = addSyncSlot(FluidStorageSyncSlot.readOnly(() -> be.getDewTank().info()));
         resupplyCost = addSyncSlot(IntSyncSlot.readOnly(be::getTransferBaseCost));
         dewCapacity = addSyncSlot(IntSyncSlot.readOnly(com.enderlaserquarry.content.satellite.SatelliteItem::dewCapacity));
         energyStored = addSyncSlot(IntSyncSlot.readOnly(() -> be.getEnergy().getEnergyStored()));
@@ -78,8 +78,8 @@ public class LaunchPadMenu extends MachineMenu<LaunchPadBlockEntity> {
 
     private void addSlots() {
         var inventory = getMachineInventory();
-        addSlot(new MachineSlot(inventory, LaunchPadBlockEntity.ROCKET.getIndex(), ROCKET_X, ROCKET_Y));
-        addSlot(new MachineSlot(inventory, LaunchPadBlockEntity.SATELLITE.getIndex(), SATELLITE_X, SATELLITE_Y));
+        addSlot(new MachineSlot(inventory, LaunchPadBlockEntity.ROCKET, ROCKET_X, ROCKET_Y));
+        addSlot(new MachineSlot(inventory, LaunchPadBlockEntity.SATELLITE, SATELLITE_X, SATELLITE_Y));
         addPlayerInventorySlots(PLAYER_INV_X, PLAYER_INV_Y);
     }
 

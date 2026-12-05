@@ -2,29 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "enderio:conduit_binder"
-    },
-    "G": {
-      "tag": "c:gears/iron"
-    },
-    "H": {
-      "item": "minecraft:hopper"
-    },
+    "B": "enderio:conduit_binder",
+    "G": "#c:gears/iron",
+    "H": "minecraft:hopper",
     "P": [
-      {
-        "item": "ender_laser_quarry:laser_quarry_plating"
-      },
-      {
-        "item": "ender_laser_quarry:enhanced_laser_quarry_plating"
-      },
-      {
-        "item": "ender_laser_quarry:ender_laser_quarry_plating"
-      }
+      "ender_laser_quarry:laser_quarry_plating",
+      "ender_laser_quarry:enhanced_laser_quarry_plating",
+      "ender_laser_quarry:ender_laser_quarry_plating"
     ],
-    "U": {
-      "item": "minecraft:bucket"
-    }
+    "U": "minecraft:bucket"
   },
   "pattern": [
     "BHB",
@@ -32,7 +18,6 @@
     "BUB"
   ],
   "result": {
-    "count": 1,
     "id": "ender_laser_quarry:laser_quarry_port"
   }
 }

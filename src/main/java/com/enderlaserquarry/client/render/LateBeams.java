@@ -4,7 +4,8 @@ import com.enderlaserquarry.EnderLaserQuarry;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -32,13 +33,13 @@ public final class LateBeams {
     }
 
     @SubscribeEvent
-    public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER || RECORDER.vertices == 0) {
+    public static void onAfterWeather(RenderLevelStageEvent.AfterWeather event) {
+        if (RECORDER.vertices == 0) {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
         // WORKAROUND: Fabulous draws weather into its own layer and merges the layers by their depth, so there the beam writes it
-        RenderType type = minecraft.levelRenderer.getWeatherTarget() != null ? RenderType.lightning() : ModRenderTypes.beam();
+        RenderType type = minecraft.levelRenderer.getWeatherTarget() != null ? RenderTypes.lightning() : ModRenderTypes.beam();
         MultiBufferSource.BufferSource source = minecraft.renderBuffers().bufferSource();
         RECORDER.replay(source.getBuffer(type));
         source.endBatch(type);
@@ -93,6 +94,11 @@ public final class LateBeams {
 
         @Override
         public VertexConsumer setNormal(float x, float y, float z) {
+            return this;
+        }
+
+        @Override
+        public VertexConsumer setLineWidth(float width) {
             return this;
         }
 

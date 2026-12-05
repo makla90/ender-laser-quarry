@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "A": {
-      "item": "minecraft:amethyst_shard"
-    },
-    "D": {
-      "tag": "c:gems/diamond"
-    },
-    "P": {
-      "tag": "c:gems/pulsating_crystal"
-    }
+    "A": "minecraft:amethyst_shard",
+    "D": "#c:gems/diamond",
+    "P": "#c:gems/pulsating_crystal"
   },
   "pattern": [
     "APA",
@@ -18,7 +12,6 @@
     "APA"
   ],
   "result": {
-    "count": 1,
     "id": "ender_laser_quarry:pulsating_laser_crystal"
   }
 }

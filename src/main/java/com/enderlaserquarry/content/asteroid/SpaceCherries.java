@@ -1,8 +1,8 @@
 package com.enderlaserquarry.content.asteroid;
 
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -13,13 +13,13 @@ import net.minecraft.world.level.biome.Biome;
  */
 public final class SpaceCherries {
     public static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME,
-        ResourceLocation.fromNamespaceAndPath("ender_laser_quarry", "space_cherry_biomes"));
+        Identifier.fromNamespaceAndPath("ender_laser_quarry", "space_cherry_biomes"));
 
     private SpaceCherries() {
     }
 
-    public static boolean grows(MinecraftServer server, ResourceLocation biome) {
-        return server.registryAccess().registryOrThrow(Registries.BIOME).getHolder(ResourceKey.create(Registries.BIOME, biome))
+    public static boolean grows(MinecraftServer server, Identifier biome) {
+        return server.registryAccess().lookupOrThrow(Registries.BIOME).get(ResourceKey.create(Registries.BIOME, biome))
             .map(holder -> holder.is(BIOMES)).orElse(false);
     }
 

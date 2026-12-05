@@ -11,8 +11,6 @@ import com.mojang.authlib.GameProfile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -58,7 +56,7 @@ public final class DemoWiring {
     }
 
     private static Holder<Conduit<?, ?>> holder(ServerLevel level, ResourceKey<Conduit<?, ?>> key) {
-        return level.registryAccess().registryOrThrow(EnderIORegistries.Keys.CONDUIT).getHolderOrThrow(key);
+        return level.registryAccess().lookupOrThrow(EnderIORegistries.Keys.CONDUIT).getOrThrow(key);
     }
 
     // a new conduit connection to a block only extracts, with redstone control "never": extract = pull out of that block,
@@ -75,14 +73,10 @@ public final class DemoWiring {
 
     static void tank(ServerLevel level, BlockPos pos, FluidStack fluid) {
         level.setBlockAndUpdate(pos, EIOBlocks.PRESSURIZED_FLUID_TANK.get().defaultBlockState());
-        var tank = level.getCapability(Capabilities.FluidHandler.BLOCK, pos, null);
+        var tank = level.getCapability(Capabilities.Fluid.BLOCK, pos, null);
         if (tank != null) {
-            tank.fill(fluid, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            com.enderlaserquarry.content.Transfers.fill(tank, fluid, false);
         }
-    }
-
-    public static net.minecraft.world.level.block.Block creativePower() {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("enderio", "creative_power"));
     }
 
     /** A standing sign facing south (towards where the player starts), up to 4 short lines, glowing so it reads at night. */

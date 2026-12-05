@@ -2,7 +2,7 @@
 
 <img src="src/main/resources/logo.png" alt="Ender Laser Quarry: satellite dishes beam into a crystal, the crystal beams up to a satellite" width="256">
 
-An [Ender IO](https://github.com/Team-EnderIO/EnderIO) addon for Minecraft 1.21.1 (NeoForge): a **satellite laser quarry**.
+An [Ender IO](https://github.com/Team-EnderIO/EnderIO) addon for Minecraft 26.1.2 (NeoForge): a **satellite laser quarry**.
 
 Satellite dishes charge a floating Laser Crystal, the crystal fires its beam up to your satellite in orbit, and the
 satellite reflects it down onto the chunks you pick on its map. You fly the satellite up yourself, on a reusable rocket
@@ -37,9 +37,9 @@ source and the **Dev Trash Can** at its output are creative-only test blocks.
 
 | | Version |
 |---|---|
-| Minecraft | 1.21.1 |
-| NeoForge | 21.1.216 or newer |
-| Ender IO | 8.2.13-beta or newer (1.21.1 line) |
+| Minecraft | 26.1.2 |
+| NeoForge | 26.1.2.126 or newer |
+| Ender IO | 9.0.7-alpha or newer (26.1 line) |
 | Ender IO - Endergy | optional: its capacitors make dishes faster |
 
 JEI is recommended for looking up the recipes.

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "tag": "c:ingots/dark_steel"
-    },
-    "G": {
-      "tag": "c:gears/iron"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    }
+    "D": "#c:ingots/dark_steel",
+    "G": "#c:gears/iron",
+    "I": "#c:ingots/iron"
   },
   "pattern": [
     "IDI",

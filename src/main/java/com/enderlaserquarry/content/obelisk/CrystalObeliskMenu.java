@@ -8,12 +8,12 @@ import com.enderlaserquarry.content.controller.MiningRules;
 import com.enderlaserquarry.init.ModBlockEntities;
 import com.enderlaserquarry.init.ModMenus;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.items.ItemStackHandler;
-import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -42,7 +42,7 @@ public class CrystalObeliskMenu extends BaseBlockEntityMenu<CrystalObeliskBlockE
 
     public CrystalObeliskMenu(int containerId, Inventory playerInventory, CrystalObeliskBlockEntity obelisk) {
         super(ModMenus.CRYSTAL_OBELISK.get(), containerId, playerInventory, obelisk);
-        addSlot(new SlotItemHandler(obelisk.getCrystalSlot(), 0, CRYSTAL_X, CRYSTAL_Y));
+        addSlot(new CrystalSlot(obelisk.getCrystalSlot()));
         addPlayerInventorySlots(PLAYER_INV_X, PLAYER_INV_Y);
 
         // List.of(...).indexOf(null) throws, so check for null first
@@ -59,17 +59,7 @@ public class CrystalObeliskMenu extends BaseBlockEntityMenu<CrystalObeliskBlockE
     public CrystalObeliskMenu(int containerId, Inventory playerInventory, RegistryFriendlyByteBuf buf) {
         super(ModMenus.CRYSTAL_OBELISK.get(), containerId, playerInventory, buf, ModBlockEntities.CRYSTAL_OBELISK.get());
         // same rules as the server so the client predicts clicks right
-        addSlot(new SlotItemHandler(new ItemStackHandler(1) {
-            @Override
-            public int getSlotLimit(int slot) {
-                return 1;
-            }
-
-            @Override
-            public boolean isItemValid(int slot, ItemStack stack) {
-                return stack.getItem() instanceof LaserCrystalItem;
-            }
-        }, 0, CRYSTAL_X, CRYSTAL_Y));
+        addSlot(new CrystalSlot(new SimpleContainer(1)));
         addPlayerInventorySlots(PLAYER_INV_X, PLAYER_INV_Y);
 
         problem = addSyncSlot(IntSyncSlot.standalone());
@@ -77,6 +67,23 @@ public class CrystalObeliskMenu extends BaseBlockEntityMenu<CrystalObeliskBlockE
         dishes = addSyncSlot(IntSyncSlot.standalone());
         linked = addSyncSlot(IntSyncSlot.standalone());
         costPercent = addSyncSlot(IntSyncSlot.standalone());
+    }
+
+    // one crystal, nothing else
+    private static class CrystalSlot extends Slot {
+        CrystalSlot(Container container) {
+            super(container, 0, CRYSTAL_X, CRYSTAL_Y);
+        }
+
+        @Override
+        public boolean mayPlace(ItemStack stack) {
+            return stack.getItem() instanceof LaserCrystalItem;
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 1;
+        }
     }
 
     @Nullable

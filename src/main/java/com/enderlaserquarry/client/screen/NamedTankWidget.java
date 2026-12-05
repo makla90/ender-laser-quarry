@@ -5,10 +5,10 @@ import com.enderio.enderio.foundation.fluid.FluidStorageInfo;
 import com.google.common.base.Suppliers;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -26,11 +26,11 @@ public class NamedTankWidget extends FluidStackWidget {
     public NamedTankWidget(int x, int y, int width, int height, Supplier<FluidStorageInfo> tank, String fluidId) {
         super(x, y, width, height, tank);
         this.tank = tank;
-        this.fluid = Suppliers.memoize(() -> BuiltInRegistries.FLUID.get(ResourceLocation.parse(fluidId)));
+        this.fluid = Suppliers.memoize(() -> BuiltInRegistries.FLUID.getValue(Identifier.parse(fluidId)));
     }
 
     @Override
-    public void renderToolTip(GuiGraphics g, int mouseX, int mouseY) {
+    public void renderToolTip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         FluidStorageInfo info = tank.get();
         Fluid expected = fluid.get();
         if (info == null || !info.contents().isEmpty() || expected == null || expected == Fluids.EMPTY) {
@@ -41,7 +41,7 @@ public class NamedTankWidget extends FluidStackWidget {
             return;
         }
         Component name = new FluidStack(expected, 1).getHoverName();
-        g.renderComponentTooltip(Minecraft.getInstance().font, List.of(
+        g.setComponentTooltipForNextFrame(Minecraft.getInstance().font, List.of(
             Component.translatable("gui.ender_laser_quarry.tank.empty", name),
             Component.translatable("gui.ender_laser_quarry.tank.amount", 0, UsageEnergyWidget.FORMAT.format(info.capacity()))
                 .withStyle(ChatFormatting.GRAY)), mouseX, mouseY);

@@ -70,8 +70,8 @@ final class ScanMesh {
         VertexConsumer out = LateBeams.buffer();
         Matrix4f pose = poseStack.last().pose();
         boolean beamDrawn = false;
-        // PORT: Camera.getPosition()
-        Vec3 camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        // PORT: Camera.position()
+        Vec3 camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().position();
         for (Mesh mesh : trail) {
             Vec3 centre = Vec3.atLowerCornerOf(origin).add(point(mesh, origin, POINTS / 2, POINTS / 2));
             widthScale = (float) Math.max(1, camera.distanceTo(centre) / 16);
@@ -91,7 +91,7 @@ final class ScanMesh {
 
     @Nullable
     private static float[] sample(Level level, ChunkPos chunk, BlockPos origin) {
-        if (!level.hasChunk(chunk.x, chunk.z)) {
+        if (!level.hasChunk(chunk.x(), chunk.z())) {
             return null;
         }
         float[] heights = new float[POINTS * POINTS];

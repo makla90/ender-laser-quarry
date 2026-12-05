@@ -9,15 +9,20 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
-import java.util.List;
+import java.util.function.Consumer;
 
 /**
  * A rare snack from cherry biome asteroids. Makes you float for a bit.
  */
 public class SpaceCherryItem extends Item {
-    public static final FoodProperties FOOD = new FoodProperties.Builder().nutrition(8).saturationModifier(1.6f)
-        .effect(() -> new MobEffectInstance(MobEffects.LEVITATION, 200, 0), 1.0f)
+    public static final FoodProperties FOOD = new FoodProperties.Builder().nutrition(8).saturationModifier(1.6f).build();
+    public static final Consumable CONSUMABLE = Consumables.defaultFood()
+        .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.LEVITATION, 200, 0), 1.0f))
         .build();
 
     public SpaceCherryItem(Properties properties) {
@@ -25,11 +30,11 @@ public class SpaceCherryItem extends Item {
     }
 
     public static Properties properties() {
-        return new Properties().food(FOOD).rarity(Rarity.UNCOMMON);
+        return new Properties().food(FOOD, CONSUMABLE).rarity(Rarity.UNCOMMON);
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.ender_laser_quarry.space_cherry").withStyle(ChatFormatting.GRAY));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Component.translatable("tooltip.ender_laser_quarry.space_cherry").withStyle(ChatFormatting.GRAY));
     }
 }

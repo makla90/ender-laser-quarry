@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Objects;
@@ -302,31 +304,27 @@ public class GroundRadarBlockEntity extends BlockEntity {
     // region Serialization
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        if (stationPos != null) {
-            tag.put(STATION, NbtUtils.writeBlockPos(stationPos));
-        }
+    protected void saveAdditional(ValueOutput tag) {
+        super.saveAdditional(tag);
+        tag.storeNullable(STATION, BlockPos.CODEC, stationPos);
         tag.putBoolean(POWERED, powered);
         tag.putBoolean(SCANNING, scanning);
         tag.putBoolean(SPACE_SCAN, spaceScanning);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        stationPos = NbtUtils.readBlockPos(tag, STATION).orElse(null);
-        powered = tag.getBoolean(POWERED);
-        scanning = tag.getBoolean(SCANNING);
-        spaceScanning = tag.getBoolean(SPACE_SCAN);
+    protected void loadAdditional(ValueInput tag) {
+        super.loadAdditional(tag);
+        stationPos = tag.read(STATION, BlockPos.CODEC).orElse(null);
+        powered = tag.getBooleanOr(POWERED, false);
+        scanning = tag.getBooleanOr(SCANNING, false);
+        spaceScanning = tag.getBooleanOr(SPACE_SCAN, false);
     }
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         // always send all keys, so a cleared station gets synced too
-        CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
-        return tag;
+        return saveWithoutMetadata(registries);
     }
 
     @Override

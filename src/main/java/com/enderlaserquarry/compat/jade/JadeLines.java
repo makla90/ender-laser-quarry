@@ -18,7 +18,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -76,9 +76,9 @@ public final class JadeLines {
             } else if (controller.isRunning()) {
                 int y = controller.getCursorY();
                 lines.add((y == Integer.MAX_VALUE
-                    ? Component.translatable("gui.ender_laser_quarry.controller.locking_on", target.x, target.z)
+                    ? Component.translatable("gui.ender_laser_quarry.controller.locking_on", target.x(), target.z())
                     : Component.translatable(controller.isBuildingWall() ? "gui.ender_laser_quarry.controller.walling"
-                        : "gui.ender_laser_quarry.controller.mining", target.x, target.z, y, number(controller.getBlocksMined())))
+                        : "gui.ender_laser_quarry.controller.mining", target.x(), target.z(), y, number(controller.getBlocksMined())))
                     .withStyle(problem == null ? ChatFormatting.GREEN : ChatFormatting.GRAY));
                 int shown = Math.min(controller.getChunkIndex() + 1, queue.size());
                 int speed = controller.getObelisk() != null ? controller.getObelisk().getBlocksPerTick() : 0;
@@ -205,9 +205,9 @@ public final class JadeLines {
         }
     }
 
-    private static void stored(@Nullable IEnergyStorage energy, List<Component> lines) {
-        if (energy != null && energy.getMaxEnergyStored() > 0) {
-            lines.add(Component.translatable(KEY + "stored", number(energy.getEnergyStored()), number(energy.getMaxEnergyStored()))
+    private static void stored(@Nullable EnergyHandler energy, List<Component> lines) {
+        if (energy != null && energy.getCapacityAsLong() > 0) {
+            lines.add(Component.translatable(KEY + "stored", number(energy.getAmountAsLong()), number(energy.getCapacityAsLong()))
                 .withStyle(ChatFormatting.GRAY));
         }
     }

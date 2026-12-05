@@ -10,7 +10,6 @@
       "translate": "advancements.ender_laser_quarry.spyglass_at_satellite.description"
     },
     "icon": {
-      "count": 1,
       "id": "ender_laser_quarry:satellite"
     },
     "title": {

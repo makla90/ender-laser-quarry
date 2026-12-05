@@ -5,6 +5,8 @@ import com.enderlaserquarry.content.Tooltips;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
+import java.util.function.Consumer;
 
 import java.util.List;
 
@@ -18,12 +20,12 @@ public class VoidLaserCrystalItem extends LaserCrystalItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Tooltips.line("void_laser_crystal"));
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag flag) {
+        tooltip.accept(Tooltips.line("void_laser_crystal"));
         addState(stack, tooltip);
         if (Tooltips.details(flag, tooltip)) {
-            tooltip.add(Tooltips.line("void_laser_crystal.ground"));
-            tooltip.add(Tooltips.line("void_laser_crystal.tier"));
+            tooltip.accept(Tooltips.line("void_laser_crystal.ground"));
+            tooltip.accept(Tooltips.line("void_laser_crystal.tier"));
             addDetails(stack, tooltip);
         }
     }

@@ -2,21 +2,11 @@
   "type": "ender_laser_quarry:tier_upgrade",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "ender_laser_quarry:enhanced_satellite"
-    },
-    "C": {
-      "tag": "c:gems/prescient_crystal"
-    },
-    "E": {
-      "tag": "c:ingots/end_steel"
-    },
-    "P": {
-      "item": "enderio:vibrant_photovoltaic_module"
-    },
-    "R": {
-      "item": "enderio:ender_resonator"
-    }
+    "B": "ender_laser_quarry:enhanced_satellite",
+    "C": "#c:gems/prescient_crystal",
+    "E": "#c:ingots/end_steel",
+    "P": "enderio:vibrant_photovoltaic_module",
+    "R": "enderio:ender_resonator"
   },
   "pattern": [
     "ERE",
@@ -24,7 +14,6 @@
     "ECE"
   ],
   "result": {
-    "count": 1,
     "id": "ender_laser_quarry:ender_satellite"
   }
 }

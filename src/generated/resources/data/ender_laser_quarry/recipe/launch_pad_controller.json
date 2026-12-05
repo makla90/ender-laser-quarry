@@ -2,24 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "tag": "c:ingots/dark_steel"
-    },
-    "G": {
-      "tag": "c:gears/dark_steel"
-    },
-    "I": {
-      "tag": "c:storage_blocks/iron"
-    },
-    "P": {
-      "item": "ender_laser_quarry:parabolic_dish"
-    },
-    "T": {
-      "item": "ender_laser_quarry:signal_transceiver"
-    },
-    "V": {
-      "item": "enderio:void_chassis"
-    }
+    "D": "#c:ingots/dark_steel",
+    "G": "#c:gears/dark_steel",
+    "I": "#c:storage_blocks/iron",
+    "P": "ender_laser_quarry:parabolic_dish",
+    "T": "ender_laser_quarry:signal_transceiver",
+    "V": "enderio:void_chassis"
   },
   "pattern": [
     "GPG",
@@ -27,7 +15,6 @@
     "DTD"
   ],
   "result": {
-    "count": 1,
     "id": "ender_laser_quarry:launch_pad_controller"
   }
 }

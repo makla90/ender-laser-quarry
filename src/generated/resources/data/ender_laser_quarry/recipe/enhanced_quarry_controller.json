@@ -2,21 +2,11 @@
   "type": "ender_laser_quarry:tier_upgrade",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "ender_laser_quarry:quarry_controller"
-    },
-    "D": {
-      "item": "enderio:double_layer_capacitor"
-    },
-    "G": {
-      "tag": "c:gears/energized"
-    },
-    "S": {
-      "tag": "c:ingots/soularium"
-    },
-    "Z": {
-      "item": "enderio:z_logic_controller"
-    }
+    "B": "ender_laser_quarry:quarry_controller",
+    "D": "enderio:double_layer_capacitor",
+    "G": "#c:gears/energized",
+    "S": "#c:ingots/soularium",
+    "Z": "enderio:z_logic_controller"
   },
   "pattern": [
     "SZS",
@@ -24,7 +14,6 @@
     "SGS"
   ],
   "result": {
-    "count": 1,
     "id": "ender_laser_quarry:enhanced_quarry_controller"
   }
 }

@@ -2,15 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "D": {
-      "tag": "c:ingots/dark_steel"
-    },
-    "E": {
-      "tag": "c:ender_pearls"
-    },
-    "O": {
-      "item": "minecraft:obsidian"
-    }
+    "D": "#c:ingots/dark_steel",
+    "E": "#c:ender_pearls",
+    "O": "minecraft:obsidian"
   },
   "pattern": [
     "ODO",

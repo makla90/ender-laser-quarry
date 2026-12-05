@@ -3,8 +3,8 @@ package com.enderlaserquarry.config;
 import com.enderlaserquarry.content.QuarryTier;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
-import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.Arrays;
 import java.util.Map;
 
 public final class QuarryConfig {

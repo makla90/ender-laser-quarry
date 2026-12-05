@@ -2,21 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "B": {
-      "item": "enderio:conduit_binder"
-    },
-    "G": {
-      "tag": "c:gears/iron"
-    },
-    "H": {
-      "item": "minecraft:hopper"
-    },
-    "P": {
-      "item": "ender_laser_quarry:launch_pad_plating"
-    },
-    "U": {
-      "item": "minecraft:bucket"
-    }
+    "B": "enderio:conduit_binder",
+    "G": "#c:gears/iron",
+    "H": "minecraft:hopper",
+    "P": "ender_laser_quarry:launch_pad_plating",
+    "U": "minecraft:bucket"
   },
   "pattern": [
     "BHB",
@@ -24,7 +14,6 @@
     "BUB"
   ],
   "result": {
-    "count": 1,
     "id": "ender_laser_quarry:launch_pad_port"
   }
 }

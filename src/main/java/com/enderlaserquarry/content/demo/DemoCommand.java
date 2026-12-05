@@ -24,7 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -95,7 +95,7 @@ public final class DemoCommand {
 
     private static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("elq")
-            .requires(source -> source.hasPermission(2))
+            .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
             .then(demoCommand()));
     }
 
@@ -119,11 +119,11 @@ public final class DemoCommand {
     }
 
     private static void build(ServerPlayer player, QuarryTier tier, boolean asteroid) {
-        ServerLevel level = player.serverLevel();
+        ServerLevel level = player.level();
         BlockPos o = new BlockPos(player.getBlockX() - SIZE / 2, FLOOR_Y + 1, player.getBlockZ() - SIZE / 2);
         QuarryControllerBlockEntity controller = build(level, o, tier, asteroid);
 
-        player.teleportTo(level, o.getX() + 20.5, o.getY(), o.getZ() + 16.5, 0, 15);
+        player.teleportTo(level, o.getX() + 20.5, o.getY(), o.getZ() + 16.5, java.util.Set.of(), 0, 15, true);
         player.sendSystemMessage(Component.literal("Ender Laser Quarry demo: " + (asteroid ? "asteroid mining" : tier.id()) + ". "
             + "In front of you: the Quarry Controller, it runs almost everything. Behind you: the launch pad with its Rocket Fuel and "
             + "Dew of the Void tanks. Past the quarry: the power station, the water and liquid XP tanks with their pipes into the "
@@ -182,7 +182,7 @@ public final class DemoCommand {
         int northmostDish = dishSpots.get(dishes - 1).getKey().getZ() - o.getZ();
 
         // Power: the station feeds the bus, the bus runs to the quarry's power port and up both sides to the dishes
-        level.setBlockAndUpdate(station(o), DemoWiring.creativePower().defaultBlockState());
+        level.setBlockAndUpdate(station(o), ModBlocks.DEV_POWER.get().defaultBlockState());
         DemoWiring.conduitLine(level, o.offset(5, 0, 30), Direction.EAST, 31, EIOConduits.VIBRANT_ENERGY);
         DemoWiring.conduitLine(level, o.offset(20, 0, 25), Direction.SOUTH, 5, EIOConduits.VIBRANT_ENERGY);
         DemoWiring.conduitLine(level, o.offset(5, 0, northmostDish), Direction.SOUTH, 30 - northmostDish, EIOConduits.VIBRANT_ENERGY);
@@ -264,7 +264,7 @@ public final class DemoCommand {
     }
 
     private static Fluid fluid(String id) {
-        return BuiltInRegistries.FLUID.get(ResourceLocation.fromNamespaceAndPath("enderio", id));
+        return BuiltInRegistries.FLUID.getValue(Identifier.fromNamespaceAndPath("enderio", id));
     }
 
     public static ItemStack voidSatellite() {
@@ -290,12 +290,12 @@ public final class DemoCommand {
 
         LaunchPadBlockEntity be = (LaunchPadBlockEntity) level.getBlockEntity(controllerPos);
         be.updateStructure();
-        LaunchPadBlockEntity.ROCKET.setStackInSlot(be, new ItemStack(ModItems.ROCKET.get()));
+        be.getInventory().setStack(LaunchPadBlockEntity.ROCKET, new ItemStack(ModItems.ROCKET.get()));
         if (!asteroid) {
-            LaunchPadBlockEntity.SATELLITE.setStackInSlot(be, new ItemStack(ModItems.satellite(tier).get()));
+            be.getInventory().setStack(LaunchPadBlockEntity.SATELLITE, new ItemStack(ModItems.satellite(tier).get()));
         }
-        LaunchPadBlockEntity.FUEL.fill(be, new FluidStack(fluid("fluid_rocket_fuel_still"), 16_000), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-        LaunchPadBlockEntity.DEW.fill(be, new FluidStack(fluid("fluid_dew_of_the_void_still"), 8_000), net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        be.getFuelTank().fill(new FluidStack(fluid("fluid_rocket_fuel_still"), 16_000), false);
+        be.getDewTank().fill(new FluidStack(fluid("fluid_dew_of_the_void_still"), 8_000), false);
         return be;
     }
 
@@ -325,11 +325,10 @@ public final class DemoCommand {
 
     // capacitor, full coolant tank and a full buffer
     private static void equipController(QuarryControllerBlockEntity controller, String capacitorId) {
-        controller.getInventory().setStackInSlot(controller.getCapacitorSlotIndex(), new ItemStack(BuiltInRegistries.ITEM.get(
-            ResourceLocation.fromNamespaceAndPath("enderio", capacitorId))));
-        QuarryControllerBlockEntity.COOLANT.fill(controller, new FluidStack(Fluids.WATER, controller.getCoolantTank().getCapacity()),
-            net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
-        controller.getEnergyStorage().setEnergyStored(controller.getMaxEnergyStored());
+        controller.getInventory().setStack(controller.getCapacitorSlotIndex(), new ItemStack(BuiltInRegistries.ITEM.getValue(
+            Identifier.fromNamespaceAndPath("enderio", capacitorId))));
+        controller.getCoolantTank().fill(new FluidStack(Fluids.WATER, controller.getCoolantTank().getCapacity()), false);
+        controller.getEnergyStorage().set(controller.getMaxEnergyStored());
     }
 
     /** A formed dish with a Satellite Dish I/O Port in its frame on the {@code portSide} and an octadic capacitor. */
@@ -338,8 +337,8 @@ public final class DemoCommand {
         ring(level, pos, 1, ModBlocks.dishPlating(tier).get());
         place(level, pos.relative(portSide), ModBlocks.SATELLITE_DISH_PORT.get());
         SatelliteDishBlockEntity dish = (SatelliteDishBlockEntity) level.getBlockEntity(pos);
-        dish.getInventory().setStackInSlot(dish.getCapacitorSlotIndex(), new ItemStack(BuiltInRegistries.ITEM.get(
-            ResourceLocation.fromNamespaceAndPath("enderio", "octadic_capacitor"))));
+        dish.getInventory().setStack(dish.getCapacitorSlotIndex(), new ItemStack(BuiltInRegistries.ITEM.getValue(
+            Identifier.fromNamespaceAndPath("enderio", "octadic_capacitor"))));
         return dish;
     }
 
@@ -363,10 +362,10 @@ public final class DemoCommand {
             new ItemStack(ModBlocks.SATELLITE_DISH_PORT.get(), 2),
             new ItemStack(ModBlocks.dish(tier).get(), 2),
             new ItemStack(ModBlocks.dishPlating(tier).get(), 16),
-            new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("enderio", "basic_capacitor")), 4),
-            new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("enderio", "double_layer_capacitor")), 4),
-            new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("enderio", "octadic_capacitor")), 4),
-            new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath("enderio", "yeta_wrench"))),
+            new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("enderio", "basic_capacitor")), 4),
+            new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("enderio", "double_layer_capacitor")), 4),
+            new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("enderio", "octadic_capacitor")), 4),
+            new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("enderio", "yeta_wrench"))),
             new ItemStack(ModBlocks.DEV_TRASH_CAN.get(), 2),
             new ItemStack(Items.HOPPER, 4),
             new ItemStack(Items.WATER_BUCKET),

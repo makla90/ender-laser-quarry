@@ -10,9 +10,10 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -20,8 +21,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.FastColor;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -33,13 +34,13 @@ import org.joml.Quaternionf;
  * Rocket, satellite, beams and the controller's antenna mast. Flight positions are relative to the pad center, not the
  * controller.
  */
-public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEntity> {
-    private static final ResourceLocation ROCKET_TEXTURE = EnderLaserQuarry.rl("textures/entity/rocket.png");
-    private static final ResourceLocation[] SATELLITE_TEXTURES = {
+public class LaunchPadRenderer extends LiveRenderer<LaunchPadBlockEntity> {
+    private static final Identifier ROCKET_TEXTURE = EnderLaserQuarry.rl("textures/entity/rocket.png");
+    private static final Identifier[] SATELLITE_TEXTURES = {
         EnderLaserQuarry.rl("textures/entity/satellite.png"),
         EnderLaserQuarry.rl("textures/entity/enhanced_satellite.png"),
         EnderLaserQuarry.rl("textures/entity/ender_satellite.png")};
-    private static final ResourceLocation VOID_SATELLITE_TEXTURE = EnderLaserQuarry.rl("textures/entity/void_satellite.png");
+    private static final Identifier VOID_SATELLITE_TEXTURE = EnderLaserQuarry.rl("textures/entity/void_satellite.png");
 
     private static final int FLAME_OUTER = 0xFF6A10;
     private static final int FLAME_CORE = 0xFFE08A;
@@ -152,7 +153,7 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
         // the LED is lit while a quarry controller is linked
         boolean linked = pad.getStation() != null;
         QuarryControllerRenderer.renderMast(QuarryControllerRenderer.PAD_MAST, state, facing, poseStack, buffers, light,
-            linked ? LightTexture.FULL_BRIGHT : light);
+            linked ? LightCoordsUtil.FULL_BRIGHT : light);
 
         Vec3 target = pad.getStationTarget();
         if (target == null) {
@@ -212,7 +213,7 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
         poseStack.mulPose(new Quaternionf().rotationTo(0, 1, 0, (float) up.x, (float) up.y, (float) up.z));
         poseStack.scale(scale, scale, scale);
         rocket.setFairingOpen(pad.getFairingOpen(partialTick));
-        rocket.root.render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(ROCKET_TEXTURE)), light, OverlayTexture.NO_OVERLAY);
+        rocket.root.render(poseStack, buffers.getBuffer(RenderTypes.entityCutout(ROCKET_TEXTURE)), light, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
 
         // exhaust
@@ -228,7 +229,7 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
     private void renderSatellite(LaunchPadBlockEntity pad, Level level, Vec3 pos, float partialTick, float time,
                                  PoseStack poseStack, MultiBufferSource buffers) {
         boolean voidSatellite = pad.isDrawnVoid();
-        ResourceLocation texture = voidSatellite ? VOID_SATELLITE_TEXTURE
+        Identifier texture = voidSatellite ? VOID_SATELLITE_TEXTURE
             : SATELLITE_TEXTURES[Math.min(pad.getDrawnSatelliteTier().ordinal(), SATELLITE_TEXTURES.length - 1)];
         float transfer = pad.getSatelliteTransfer(partialTick);
         float scale = Mth.lerp(transfer, LaunchPadBlockEntity.SATELLITE_DOCKED_SCALE, LaunchPadBlockEntity.SATELLITE_ORBIT_SCALE);
@@ -257,7 +258,7 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
         satellite.navRight.visible = false;
         satellite.ring.visible = false;
         satellite.endRods.visible = false;
-        satellite.root.render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, OverlayTexture.NO_OVERLAY);
+        satellite.root.render(poseStack, buffers.getBuffer(RenderTypes.entityCutout(texture)), light, OverlayTexture.NO_OVERLAY);
         satellite.beacon.visible = true;
         satellite.scanner.visible = true;
         satellite.mirror.visible = true;
@@ -266,16 +267,16 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
         satellite.ring.visible = true;
         satellite.endRods.visible = true;
 
-        var glow = buffers.getBuffer(RenderType.entityTranslucentEmissive(texture));
+        var glow = buffers.getBuffer(RenderTypes.entityTranslucentEmissive(texture));
         boolean blink = (level.getGameTime() % 30) < 4;
-        satellite.beacon.render(poseStack, glow, blink ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY,
+        satellite.beacon.render(poseStack, glow, blink ? LightCoordsUtil.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY,
             blink ? 0xFFFFFFFF : 0xFF606060);
         // lens lights up while scanning
         ChunkPos scanning = pad.getScanningChunk();
-        satellite.scanner.render(poseStack, glow, scanning != null ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY,
+        satellite.scanner.render(poseStack, glow, scanning != null ? LightCoordsUtil.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY,
             scanning != null ? 0xFFFFFFFF : 0xFF707070);
         // lights: beacon beam type, no directional shading, so they glow from below too
-        var lights = buffers.getBuffer(RenderType.beaconBeam(texture, false));
+        var lights = buffers.getBuffer(RenderTypes.beaconBeam(texture, false));
         if (wings > 0.5f) {
             renderNavLights(poseStack, lights, level.getGameTime());
         }
@@ -285,8 +286,8 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
         if (voidSatellite) {
             // end rod white with a slow violet breath
             float breath = 0.5f + 0.5f * Mth.sin(time * 0.08f);
-            int rod = FastColor.ARGB32.color(255, (int) Mth.lerp(breath, 0xE8, 0xF8), (int) Mth.lerp(breath, 0xD8, 0xF4), 0xFF);
-            satellite.endRods.render(poseStack, lights, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, rod);
+            int rod = ARGB.color(255, (int) Mth.lerp(breath, 0xE8, 0xF8), (int) Mth.lerp(breath, 0xD8, 0xF4), 0xFF);
+            satellite.endRods.render(poseStack, lights, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, rod);
         }
         if (transfer >= 1 && !pad.isArriving()) {
             renderThrusterPuff(poseStack, buffers, time);
@@ -331,14 +332,14 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
         poseStack.scale(scale, scale, scale);
 
         satellite.mirrorSurface.visible = false;
-        satellite.mirror.render(poseStack, buffers.getBuffer(RenderType.entityCutoutNoCull(texture)), light, OverlayTexture.NO_OVERLAY);
+        satellite.mirror.render(poseStack, buffers.getBuffer(RenderTypes.entityCutout(texture)), light, OverlayTexture.NO_OVERLAY);
         satellite.mirrorSurface.visible = true;
 
         boolean reflecting = targetCentre != null;
-        int surfaceColor = reflecting ? FastColor.ARGB32.color((int) (215 + 40 * Mth.sin(time * 0.6f)), 255, 255, 255) : 0xFFB8C0CC;
+        int surfaceColor = reflecting ? ARGB.color((int) (215 + 40 * Mth.sin(time * 0.6f)), 255, 255, 255) : 0xFFB8C0CC;
         // WORKAROUND: get it again, the cutout buffer may have flushed it
-        glow =buffers.getBuffer(RenderType.entityTranslucentEmissive(texture));
-        satellite.mirrorSurface.render(poseStack, glow, reflecting ? LightTexture.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, surfaceColor);
+        glow =buffers.getBuffer(RenderTypes.entityTranslucentEmissive(texture));
+        satellite.mirrorSurface.render(poseStack, glow, reflecting ? LightCoordsUtil.FULL_BRIGHT : light, OverlayTexture.NO_OVERLAY, surfaceColor);
         poseStack.popPose();
 
         if (reflecting) {
@@ -388,7 +389,7 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
         wing.translateAndRotate(poseStack);
         panel.translateAndRotate(poseStack);
         outer.translateAndRotate(poseStack);
-        light.render(poseStack, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
+        light.render(poseStack, glow, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
         poseStack.popPose();
     }
 
@@ -401,9 +402,9 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
             float behind = Math.floorMod((int) Math.floor(head) - i, SatelliteModel.RING_SEGMENTS) + (head - (float) Math.floor(head));
             float bright = Math.max(0, 1 - behind / 3f);
             int color = voidSatellite
-                ? FastColor.ARGB32.color(255, (int) Mth.lerp(bright, 0x7A, 0xEC), (int) Mth.lerp(bright, 0x3C, 0xD0), (int) Mth.lerp(bright, 0xC8, 0xFF))
-                : FastColor.ARGB32.color(255, (int) Mth.lerp(bright, 0x30, 0xE0), (int) Mth.lerp(bright, 0xE8, 0xFF), (int) Mth.lerp(bright, 0xC8, 0xF8));
-            satellite.ringSegments[i].render(poseStack, glow, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
+                ? ARGB.color(255, (int) Mth.lerp(bright, 0x7A, 0xEC), (int) Mth.lerp(bright, 0x3C, 0xD0), (int) Mth.lerp(bright, 0xC8, 0xFF))
+                : ARGB.color(255, (int) Mth.lerp(bright, 0x30, 0xE0), (int) Mth.lerp(bright, 0xE8, 0xFF), (int) Mth.lerp(bright, 0xC8, 0xF8));
+            satellite.ringSegments[i].render(poseStack, glow, LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, color);
         }
         poseStack.popPose();
     }
@@ -425,14 +426,14 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
 
     // no light data above the build limit
     static int lightAt(Level level, BlockPos pos) {
-        if (pos.getY() >= level.getMaxBuildHeight()) {
-            return LightTexture.pack(0, 15);
+        if (pos.getY() >= (level.getMaxY() + 1)) {
+            return LightCoordsUtil.pack(0, 15);
         }
-        return LevelRenderer.getLightColor(level, pos);
+        return LevelRenderer.getLightCoords(level, pos);
     }
 
     @Override
-    public boolean shouldRenderOffScreen(LaunchPadBlockEntity blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 
@@ -480,7 +481,7 @@ public class LaunchPadRenderer implements BlockEntityRenderer<LaunchPadBlockEnti
             ChunkPos scanning = pad.getScanningChunk();
             if (scanning != null) {
                 // the scan mesh lies on the terrain far below a high pad
-                minY = Math.min(minY, pad.getLevel() != null ? pad.getLevel().getMinBuildHeight() : minY);
+                minY = Math.min(minY, pad.getLevel() != null ? pad.getLevel().getMinY() : minY);
                 minX = Math.min(minX, scanning.getMinBlockX());
                 minZ = Math.min(minZ, scanning.getMinBlockZ());
                 maxX = Math.max(maxX, scanning.getMaxBlockX() + 1);

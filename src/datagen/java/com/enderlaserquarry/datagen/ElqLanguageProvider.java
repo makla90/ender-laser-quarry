@@ -29,6 +29,7 @@ public class ElqLanguageProvider extends LanguageProvider {
         add("tooltip.ender_laser_quarry.shift", "Shift");
 
         add("tooltip.ender_laser_quarry.dev_trash_can", "Creative only: deletes every item and fluid put into it");
+        add("tooltip.ender_laser_quarry.dev_power", "Creative only: endless power into every block next to it");
         add("tooltip.ender_laser_quarry.dish", "Beams power into a Crystal Obelisk. More dishes make the quarry faster");
         add("tooltip.ender_laser_quarry.dish.capacitor", "Faster with a better capacitor: Basic, Double-Layer, Octadic");
         add("tooltip.ender_laser_quarry.dish.endergy", "Also takes Endergy capacitors for even more speed");
@@ -110,6 +111,7 @@ public class ElqLanguageProvider extends LanguageProvider {
 
         add("block.ender_laser_quarry.ground_radar", "Ground Radar");
         add("block.ender_laser_quarry.dev_trash_can", "Dev Trash Can");
+        add("block.ender_laser_quarry.dev_power", "Dev Power Source");
 
         add("item.ender_laser_quarry.rocket", "Rocket");
 
